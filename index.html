@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Well Soon, My Love</title>
+<link rel="preload" href="R.mp3" as="audio" type="audio/mpeg" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f4efe7;
+    --paper: rgba(250, 247, 241, 0.78);
+    --ink: #29241f;
+    --muted: #71685f;
+    --accent: #8f8173;
+    --accent-strong: #5f554c;
+    --line: rgba(62, 55, 49, 0.14);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 18% 8%, rgba(64, 57, 50, 0.08), transparent 28rem),
+      radial-gradient(circle at 88% 18%, rgba(137, 126, 115, 0.12), transparent 30rem),
+      linear-gradient(135deg, #f7f2ea 0%, #eee7df 52%, #e7e1d8 100%);
+    color: var(--ink);
+    font-family: "Jost", sans-serif;
+  }
+
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  body::before {
+    z-index: 2;
+    background:
+      radial-gradient(ellipse at center, transparent 0 48%, rgba(31, 27, 24, 0.1) 72%, rgba(12, 10, 9, 0.38) 100%);
+    box-shadow:
+      inset 0 0 6rem rgba(15, 13, 12, 0.22),
+      inset 0 0 13rem rgba(15, 13, 12, 0.26);
+  }
+
+  body::after {
+    z-index: 1;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    background: rgba(246, 241, 234, 0.02);
+    mask-image: radial-gradient(ellipse at center, transparent 0 54%, black 76%);
+    -webkit-mask-image: radial-gradient(ellipse at center, transparent 0 54%, black 76%);
+  }
+
+  #bg-canvas,
+  #petal-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  #bg-canvas { z-index: 0; }
+  #petal-canvas { z-index: 1; }
+
+  .scene {
+    position: relative;
+    z-index: 3;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: clamp(2rem, 5vw, 4.5rem) 1.25rem;
+  }
+
+  .experience {
+    width: min(1080px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+  }
+
+  .hero {
+    position: relative;
+    padding: clamp(1rem, 3vw, 2rem) 0;
+    animation: fadeRise 900ms ease both;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+
+  .headline {
+    max-width: 9ch;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(4.2rem, 12vw, 8.6rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 0.88;
+    letter-spacing: 0;
+  }
+
+  .headline span { color: var(--accent-strong); }
+
+  .subline {
+    max-width: 34rem;
+    margin-top: 1.3rem;
+    color: var(--muted);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(1.25rem, 3vw, 1.72rem);
+    line-height: 1.55;
+  }
+
+  .quiet-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 2rem;
+  }
+
+  button {
+    border: 0;
+    font: inherit;
+  }
+
+  .care-btn,
+  .wish-btn {
+    min-height: 2.75rem;
+    border: 1px solid rgba(62, 55, 49, 0.2);
+    background: rgba(255, 255, 255, 0.46);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+  }
+
+  .care-btn {
+    border-radius: 999px;
+    padding: 0 1rem;
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .care-btn:hover,
+  .care-btn.active,
+  .wish-btn:hover {
+    background: rgba(255, 255, 255, 0.82);
+    border-color: rgba(62, 55, 49, 0.38);
+    transform: translateY(-1px);
+  }
+
+  .panel {
+    position: relative;
+    min-height: 34rem;
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+  }
+
+  .note {
+    position: relative;
+    z-index: 4;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: clamp(1.6rem, 4vw, 2.45rem);
+    background: var(--paper);
+    box-shadow: 0 22px 70px rgba(85, 62, 42, 0.11), 0 4px 16px rgba(85, 62, 42, 0.08);
+    backdrop-filter: blur(18px);
+  }
+
+  .note-label {
+    color: var(--accent);
+    font-size: 0.76rem;
+    letter-spacing: 0.26em;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+
+  .note-text {
+    min-height: 12rem;
+    color: var(--ink);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(1.2rem, 3vw, 1.48rem);
+    font-weight: 300;
+    line-height: 1.72;
+  }
+
+  .signature {
+    margin-top: 1.4rem;
+    color: var(--accent-strong);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.2rem;
+    font-style: italic;
+  }
+
+  .recovery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin-top: 1.35rem;
+    border-top: 1px solid rgba(62, 55, 49, 0.16);
+  }
+
+  .step {
+    min-height: 4.5rem;
+    border-right: 1px solid rgba(62, 55, 49, 0.12);
+    display: grid;
+    place-items: center;
+    gap: 0.25rem;
+    color: var(--muted);
+    text-align: center;
+    transition: background 220ms ease, color 220ms ease, transform 220ms ease;
+  }
+
+  .step:last-child { border-right: 0; }
+
+  .step strong {
+    color: inherit;
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .step span {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.05rem;
+  }
+
+  .step.lit {
+    background: rgba(62, 55, 49, 0.08);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .breath-wrap {
+    position: absolute;
+    inset: auto -1rem -2.2rem auto;
+    z-index: 1;
+    width: min(16rem, 44vw);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    opacity: 0.78;
+  }
+
+  .breath {
+    width: 72%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, rgba(255, 255, 255, 0.92) 0 18%, rgba(112, 101, 90, 0.22) 19% 39%, rgba(62, 55, 49, 0.1) 40% 62%, transparent 63%);
+    box-shadow: 0 0 48px rgba(62, 55, 49, 0.12);
+    animation: breathe 5.8s ease-in-out infinite;
+  }
+
+  .wish-btn {
+    width: 100%;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    color: var(--ink);
+    font-size: 0.84rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .heart {
+    position: fixed;
+    left: 1.4rem;
+    bottom: 1.4rem;
+    z-index: 30;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid rgba(62, 55, 49, 0.24);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.74);
+    box-shadow: 0 12px 35px rgba(85, 62, 42, 0.12);
+    cursor: pointer;
+    font-size: 1.45rem;
+    backdrop-filter: blur(12px);
+    animation: heartbeat 1.8s ease-in-out infinite;
+  }
+
+  .music-btn {
+    position: fixed;
+    right: 1.4rem;
+    bottom: 1.4rem;
+    z-index: 30;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid rgba(62, 55, 49, 0.24);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.74);
+    box-shadow: 0 12px 35px rgba(85, 62, 42, 0.12);
+    cursor: pointer;
+    font-size: 1.35rem;
+    backdrop-filter: blur(12px);
+  }
+
+  .music-btn.playing::after {
+    content: "";
+    position: absolute;
+    inset: 0.56rem;
+    border: 1px solid rgba(62, 55, 49, 0.16);
+    border-top-color: rgba(62, 55, 49, 0.52);
+    border-radius: 50%;
+    animation: spin 3s linear infinite;
+  }
+
+  .spark {
+    position: fixed;
+    z-index: 100;
+    width: 0.48rem;
+    height: 0.48rem;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: sparkFly 900ms ease-out forwards;
+  }
+
+  @keyframes fadeRise {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    20% { transform: scale(1.12); }
+    34% { transform: scale(1); }
+    48% { transform: scale(1.08); }
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.88); opacity: 0.62; }
+    50% { transform: scale(1.08); opacity: 0.92; }
+  }
+
+  @keyframes sparkFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 780px) {
+    .scene { place-items: start center; padding-bottom: 6rem; }
+    .experience { grid-template-columns: 1fr; }
+    .headline { max-width: none; }
+    .panel { min-height: auto; }
+    .breath-wrap { width: 12rem; right: -1.2rem; bottom: -1.2rem; }
+  }
+
+  @media (max-width: 480px) {
+    .quiet-actions { gap: 0.5rem; }
+    .care-btn { flex: 1 1 calc(50% - 0.5rem); padding-inline: 0.5rem; font-size: 0.76rem; }
+    .note { border-radius: 8px; }
+    .note-text { min-height: 15rem; }
+    .recovery { grid-template-columns: 1fr; }
+    .step { border-right: 0; border-bottom: 1px solid rgba(62, 55, 49, 0.12); }
+    .step:last-child { border-bottom: 0; }
+    .heart, .music-btn { width: 2.9rem; height: 2.9rem; bottom: 1rem; }
+    .heart { left: 1rem; }
+    .music-btn { right: 1rem; }
+  }
+</style>
+</head>
+<body>
+<audio id="piano" src="R.mp3" loop preload="auto" autoplay playsinline></audio>
+<script>
+  window.__pianoStartedEarly = false;
+  window.__tryEarlyPiano = function () {
+    const piano = document.getElementById("piano");
+    if (!piano) return Promise.resolve(false);
+    piano.preload = "auto";
+    piano.volume = 0.72;
+    piano.load();
+    return piano.play()
+      .then(() => {
+        window.__pianoStartedEarly = true;
+        return true;
+      })
+      .catch(() => false);
+  };
+  window.__tryEarlyPiano();
+</script>
+<canvas id="bg-canvas"></canvas>
+<canvas id="petal-canvas"></canvas>
+
+<main class="scene">
+  <section class="experience" aria-label="Get well soon message">
+    <div class="hero">
+      <p class="eyebrow">A quiet room of warmth</p>
+      <h1 class="headline">Get Well <span>Soon</span></h1>
+      <p class="subline">Rest does not make you smaller. It is the body taking your side, slowly and faithfully.</p>
+      <div class="quiet-actions" aria-label="Choose a note">
+        <button class="care-btn active" type="button" data-note="soft">Soft</button>
+        <button class="care-btn" type="button" data-note="brave">Brave</button>
+        <button class="care-btn" type="button" data-note="rest">Rest</button>
+        <button class="care-btn" type="button" data-note="home">Home</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <article class="note">
+        <p class="note-label">For you</p>
+        <div class="note-text" id="noteText"></div>
+        <div class="signature">with all my heart</div>
+        <div class="recovery" aria-label="A small recovery promise">
+          <div class="step lit"><strong>Rest</strong><span>be gentle</span></div>
+          <div class="step"><strong>Water</strong><span>sip slowly</span></div>
+          <div class="step"><strong>Warmth</strong><span>I am here</span></div>
+        </div>
+      </article>
+      <div class="breath-wrap" aria-hidden="true">
+        <div class="breath"></div>
+      </div>
+      <button class="wish-btn" id="wishBtn" type="button">Send a little warmth</button>
+    </div>
+  </section>
+</main>
+
+<button class="heart" id="heartBtn" type="button" title="Send love" aria-label="Send love">💛</button>
+<button class="music-btn playing" id="musicBtn" type="button" title="Toggle piano" aria-label="Toggle piano">🎵</button>
+
+<script>
+const bgCanvas = document.getElementById("bg-canvas");
+const bgCtx = bgCanvas.getContext("2d");
+const petalCanvas = document.getElementById("petal-canvas");
+const petalCtx = petalCanvas.getContext("2d");
+const piano = document.getElementById("piano");
+const musicBtn = document.getElementById("musicBtn");
+const heartBtn = document.getElementById("heartBtn");
+const wishBtn = document.getElementById("wishBtn");
+const noteText = document.getElementById("noteText");
+const careButtons = [...document.querySelectorAll(".care-btn")];
+const steps = [...document.querySelectorAll(".step")];
+
+const colors = ["#050505", "#10100f", "#1c1a18", "#2b2723", "#3f3933"];
+const notes = {
+  soft: "Being unwell is hard, but you do not have to be hard on yourself. Let today be quiet. Let the world wait. I am right here, hoping every hour feels a little lighter than the last.",
+  brave: "You are stronger than this fever, braver than every ache, and still allowed to be tired. Healing is not a performance. It is small, patient courage.",
+  rest: "Close your eyes when you can. Drink something warm. Let your body do the invisible work. Every breath is another small step back to yourself.",
+  home: "The world is a little dimmer while you are under the weather, but it is waiting for you warmly. Come back slowly. Come back safely. I will be cheering for every step."
+};
+
+let bgW = 0;
+let bgH = 0;
+let petalW = 0;
+let petalH = 0;
+let activeStep = 0;
+let isPlaying = false;
+let noteTimer;
+const particles = [];
+const petals = [];
+const readableZones = [];
+
+function resizeCanvases() {
+  bgW = bgCanvas.width = window.innerWidth;
+  bgH = bgCanvas.height = window.innerHeight;
+  petalW = petalCanvas.width = window.innerWidth;
+  petalH = petalCanvas.height = window.innerHeight;
+}
+
+function updateReadableZones() {
+  readableZones.length = 0;
+  [document.querySelector(".hero"), document.querySelector(".note")].forEach((element) => {
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    const pad = Math.min(82, window.innerWidth * 0.08);
+    readableZones.push({
+      left: rect.left - pad,
+      right: rect.right + pad,
+      top: rect.top - pad,
+      bottom: rect.bottom + pad
+    });
+  });
+}
+
+function readabilityFade(x, y) {
+  for (const zone of readableZones) {
+    if (x > zone.left && x < zone.right && y > zone.top && y < zone.bottom) {
+      const dx = Math.min(x - zone.left, zone.right - x);
+      const dy = Math.min(y - zone.top, zone.bottom - y);
+      return Math.max(0, Math.min(dx, dy) / 52);
+    }
+  }
+  return 1;
+}
+
+function seedParticles() {
+  particles.length = 0;
+  const count = Math.min(110, Math.floor((window.innerWidth * window.innerHeight) / 13000));
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * bgW,
+      y: Math.random() * bgH,
+      r: Math.random() * 1.6 + 0.45,
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: (Math.random() - 0.5) * 0.18,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      pulse: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function drawBackground() {
+  bgCtx.clearRect(0, 0, bgW, bgH);
+  particles.forEach((p) => {
+    p.pulse += 0.012;
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < -10) p.x = bgW + 10;
+    if (p.x > bgW + 10) p.x = -10;
+    if (p.y < -10) p.y = bgH + 10;
+    if (p.y > bgH + 10) p.y = -10;
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, p.r + Math.sin(p.pulse) * 0.22, 0, Math.PI * 2);
+    bgCtx.globalAlpha = 0.1 + Math.sin(p.pulse) * 0.03;
+    bgCtx.fillStyle = p.color;
+    bgCtx.fill();
+  });
+  bgCtx.globalAlpha = 1;
+  requestAnimationFrame(drawBackground);
+}
+
+function spawnPetal(x = Math.random() * petalW, y = -16, force = 1) {
+  petals.push({
+    x,
+    y,
+    vx: (Math.random() - 0.5) * 0.26 * force,
+    vy: (Math.random() * 0.7 + 0.46) * force,
+    size: Math.random() * 2.2 + 0.85,
+    length: Math.random() * 28 + 12,
+    rot: Math.random() * Math.PI * 2,
+    rotV: (Math.random() - 0.5) * 0.01,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    life: 1,
+    shimmer: Math.random() * Math.PI * 2,
+    glint: Math.random() > 0.76,
+    alpha: Math.random() * 0.18 + 0.1
+  });
+}
+
+function desiredFallingCount() {
+  return Math.min(360, Math.max(180, Math.floor((window.innerWidth * window.innerHeight) / 5600)));
+}
+
+function seedFallingParticles() {
+  petals.length = 0;
+  const count = desiredFallingCount();
+  for (let i = 0; i < count; i++) {
+    spawnPetal(Math.random() * petalW, Math.random() * petalH, 0.88);
+  }
+}
+
+function drawPetals() {
+  petalCtx.clearRect(0, 0, petalW, petalH);
+  for (let i = petals.length - 1; i >= 0; i--) {
+    const p = petals[i];
+    p.x += p.vx + Math.sin((p.y * 0.01) + p.shimmer) * 0.12;
+    p.y += p.vy;
+    p.rot += p.rotV;
+    p.shimmer += 0.02;
+    p.life -= 0.0015;
+    if (p.y > petalH + 30 || p.life <= 0) {
+      petals.splice(i, 1);
+      continue;
+    }
+    const fade = readabilityFade(p.x, p.y);
+    if (fade <= 0.02) continue;
+    petalCtx.globalAlpha = Math.min(0.34, p.life * p.alpha * fade * (0.78 + Math.sin(p.shimmer) * 0.16));
+    if (p.glint) {
+      petalCtx.save();
+      petalCtx.translate(p.x, p.y);
+      petalCtx.rotate(p.rot);
+      const gradient = petalCtx.createLinearGradient(0, -p.length / 2, 0, p.length / 2);
+      gradient.addColorStop(0, "rgba(63, 57, 51, 0)");
+      gradient.addColorStop(0.5, p.color);
+      gradient.addColorStop(1, "rgba(63, 57, 51, 0)");
+      petalCtx.strokeStyle = gradient;
+      petalCtx.lineWidth = 0.55;
+      petalCtx.beginPath();
+      petalCtx.moveTo(0, -p.length / 2);
+      petalCtx.lineTo(0, p.length / 2);
+      petalCtx.stroke();
+      petalCtx.restore();
+    } else {
+      petalCtx.fillStyle = p.color;
+      petalCtx.beginPath();
+      petalCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      petalCtx.fill();
+    }
+  }
+  petalCtx.globalAlpha = 1;
+  requestAnimationFrame(drawPetals);
+}
+
+function typeNote(key) {
+  clearInterval(noteTimer);
+  noteText.textContent = "";
+  const text = notes[key];
+  let i = 0;
+  noteTimer = setInterval(() => {
+    noteText.textContent = text.slice(0, i);
+    i += 2;
+    if (i > text.length) {
+      noteText.textContent = text;
+      clearInterval(noteTimer);
+    }
+  }, 18);
+}
+
+function burst(cx, cy, count = 18) {
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2;
+    const distance = Math.random() * 74 + 34;
+    const spark = document.createElement("span");
+    spark.className = "spark";
+    spark.style.left = `${cx}px`;
+    spark.style.top = `${cy}px`;
+    spark.style.background = colors[Math.floor(Math.random() * colors.length)];
+    spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+    spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 950);
+  }
+  for (let i = 0; i < 14; i++) {
+    spawnPetal(cx + (Math.random() - 0.5) * 90, cy + (Math.random() - 0.5) * 20, 1.8);
+  }
+}
+
+function lightNextStep() {
+  activeStep = (activeStep + 1) % steps.length;
+  steps.forEach((step, index) => step.classList.toggle("lit", index <= activeStep));
+}
+
+function setMusicState(playing) {
+  isPlaying = playing;
+  musicBtn.classList.toggle("playing", playing);
+  musicBtn.textContent = playing ? "🎵" : "🎹";
+}
+
+function warmAudioCache() {
+  piano.preload = "auto";
+  if (piano.readyState === 0) piano.load();
+  if (!window.__pianoCacheWarmed) {
+    window.__pianoCacheWarmed = true;
+    fetch("R.mp3", { cache: "force-cache" }).catch(() => {});
+  }
+}
+
+function playPiano() {
+  piano.volume = 0.72;
+  return piano.play().then(() => setMusicState(true)).catch(() => setMusicState(false));
+}
+
+function unlockAudioOnce() {
+  playPiano();
+  window.removeEventListener("pointerdown", unlockAudioOnce);
+  window.removeEventListener("keydown", unlockAudioOnce);
+  window.removeEventListener("touchstart", unlockAudioOnce);
+}
+
+resizeCanvases();
+seedParticles();
+updateReadableZones();
+seedFallingParticles();
+drawBackground();
+drawPetals();
+typeNote("soft");
+warmAudioCache();
+if (window.__pianoStartedEarly) {
+  setMusicState(true);
+} else {
+  playPiano();
+}
+
+window.addEventListener("resize", () => {
+  resizeCanvases();
+  seedParticles();
+  updateReadableZones();
+  seedFallingParticles();
+});
+
+window.addEventListener("pageshow", playPiano);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !isPlaying) playPiano();
+});
+window.addEventListener("pointerdown", unlockAudioOnce, { once: true });
+window.addEventListener("keydown", unlockAudioOnce, { once: true });
+window.addEventListener("touchstart", unlockAudioOnce, { once: true });
+
+setInterval(() => {
+  updateReadableZones();
+}, 400);
+
+setInterval(() => {
+  const target = desiredFallingCount();
+  const missing = target - petals.length;
+  for (let i = 0; i < Math.min(5, missing); i++) spawnPetal();
+}, 90);
+
+setInterval(lightNextStep, 2400);
+
+careButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    careButtons.forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    typeNote(button.dataset.note);
+  });
+});
+
+heartBtn.addEventListener("click", (event) => {
+  burst(event.clientX, event.clientY, 22);
+});
+
+wishBtn.addEventListener("click", (event) => {
+  const rect = wishBtn.getBoundingClientRect();
+  burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
+  lightNextStep();
+});
+
+musicBtn.addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (isPlaying) {
+    piano.pause();
+    setMusicState(false);
+  } else {
+    playPiano();
+  }
+});
+
+document.addEventListener("mousemove", (event) => {
+  const mx = (event.clientX / window.innerWidth - 0.5) * 12;
+  const my = (event.clientY / window.innerHeight - 0.5) * 10;
+  document.querySelector(".hero").style.transform = `translate(${mx * 0.35}px, ${my * 0.35}px)`;
+  document.querySelector(".note").style.transform = `translate(${mx * -0.18}px, ${my * -0.18}px)`;
+});
+</script>
+</body>
+</html>
